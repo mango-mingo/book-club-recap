@@ -53,6 +53,7 @@ td img{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:
 .c.rev .bk img{max-height:35%;max-width:100%}
 .ans img{max-width:100%;max-height:36vh;border-radius:4px;display:block;margin:8px auto}
 .ans p{white-space:pre-wrap;margin:6px 0}
+.c.rev .bk h2{font-size:15px;margin:2px 0}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ov{position:fixed;inset:0;background:#f1e9d8f2;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;animation:fd .3s}
 .big{width:min(560px,86vw);height:min(70vh,640px);perspective:1400px;animation:gr .7s cubic-bezier(.2,.8,.2,1)}
@@ -82,7 +83,7 @@ async function route(){try{const h=location.hash;if(h==='#host')return await hos
 addEventListener('hashchange',route);route();
 
 /* ---------- 참여자 ---------- */
-let ME,QS,ANS={};
+let ME,QS,ANS={};const TM={};
 async function part(){ME=await rpc('get_me',{p_token:T});if(!ME)return join();QS=await rpc('get_questions');const a=await rpc('get_my_answers',{p_token:T});ANS={};a.forEach(x=>ANS[x.question_id]=x);form()}
 
 function join(){const m=ME||{};
@@ -95,20 +96,26 @@ if(ME)$('bk').onclick=form;
 $('go').onclick=async()=>{const n=$('nm').value.trim();if(!n||(!f&&!m.photo_url))return alert('이름과 사진을 모두 등록해 주세요.');$('go').disabled=true;try{const u=f?await up(f):m.photo_url;await rpc('join_participant',{p_token:T,p_name:n,p_photo:u});part()}catch(e){alert(e.message.includes('closed')?'제출이 마감됐어요.':'저장하지 못했어요: '+e.message);$('go').disabled=false}}}
 
 const st=(id,m)=>{const e=$('s'+id);if(e)e.textContent=m};
-async function sv(id){const t=$('t'+id);if(!t)return;const a=ANS[id]=ANS[id]||{};a.body=t.value;try{await rpc('save_answer',{p_token:T,p_question:id,p_body:a.body,p_image:a.image_url||null});st(id,'저장됨')}catch(e){st(id,e.message.includes('closed')?'마감돼서 저장할 수 없어요':'저장하지 못했어요. 다시 시도해 주세요')}}
+async function sv(id){const t=$('t'+id);if(!t)return;const a=ANS[id]=ANS[id]||{};a.body=t.value;const it=$('i'+id);if(it)a.item=it.value;st(id,'저장 중…');try{await rpc('save_answer',{p_token:T,p_question:id,p_body:a.body,p_image:a.image_url||null,p_item:a.item||null});st(id,'저장됨')}catch(e){st(id,e.message.includes('closed')?'마감돼서 저장할 수 없어요':'저장하지 못했어요. 다시 시도해 주세요')}}
 const card=(q,i)=>{const a=ANS[q.id]||{};return `<section class="q"><span class="n">${i+1}번 질문 · ${esc(q.grp)}</span><h2>${esc(q.title)}</h2>${q.subtitle?`<p class="sub">${esc(q.subtitle)}</p>`:''}
-<textarea id="t${q.id}" rows="3" placeholder="답변을 적어 주세요">${esc(a.body||'')}</textarea>
-<div class="img">${a.image_url?`<img src="${esc(a.image_url)}"><button class="lnk" id="r${q.id}">이미지 삭제</button> &nbsp;`:''}<label class="lnk">${a.image_url?'이미지 교체':q.image_mode=='recommended'?'이미지 추가 (권장)':'이미지 추가 (선택)'}<input id="f${q.id}" type="file" accept="image/*" hidden></label><small>${esc(q.guide||'')}</small></div><small id="s${q.id}"></small></section>`};
+${q.item_label?`<input id="i${q.id}" placeholder="${esc(q.item_label)}" value="${esc(a.item||'')}">`:''}<textarea id="t${q.id}" rows="3" placeholder="${q.item_label?'이유나 이야기를 적어 주세요':'답변을 적어 주세요'}">${esc(a.body||'')}</textarea>
+<div class="img">${a.image_url?`<img src="${esc(a.image_url)}"><button class="lnk" id="r${q.id}">이미지 삭제</button> &nbsp;`:''}<label class="lnk">${a.image_url?'이미지 교체':q.image_mode=='required'?'이미지 추가 (필수)':q.image_mode=='recommended'?'이미지 추가 (권장)':'이미지 추가 (선택)'}<input id="f${q.id}" type="file" accept="image/*" hidden></label><small>${esc(q.guide||'')}</small></div><small id="s${q.id}"></small></section>`};
 
 function form(){
 A.innerHTML=`<div class="wrap"><div class="me"><img src="${esc(ME.photo_url)}"><b>${esc(ME.name)}</b><a id="ed">프로필 수정</a></div>
 <p class="sub">답변은 자동으로 저장돼요. 모임 전에는 다른 사람은 물론 진행자도 볼 수 없어요. 이미지는 없어도 제출할 수 있어요.</p>
 ${QS.map(card).join('')}<button class="btn" id="sub">${ME.submitted?'수정 내용으로 다시 제출':'제출하기'}</button><p class="sub" id="msg">${ME.submitted?'제출했어요. 마감 전까지 수정할 수 있어요.':''}</p></div>`;
 $('ed').onclick=join;
-QS.forEach(q=>{$('t'+q.id).onblur=()=>sv(q.id);
+QS.forEach(q=>{const d=()=>{clearTimeout(TM[q.id]);TM[q.id]=setTimeout(()=>{delete TM[q.id];sv(q.id)},700)};['t','i'].forEach(x=>{const e=$(x+q.id);if(e){e.oninput=d;e.onblur=()=>sv(q.id)}});
 $('f'+q.id).onchange=async e=>{const f=e.target.files[0];if(!f)return;st(q.id,'업로드 중…');try{const u=await up(f);(ANS[q.id]=ANS[q.id]||{}).image_url=u;await sv(q.id);form()}catch(x){st(q.id,'업로드하지 못했어요. 다시 시도해 주세요')}};
 const r=$('r'+q.id);if(r)r.onclick=async()=>{ANS[q.id].image_url=null;await sv(q.id);form()}});
-$('sub').onclick=async()=>{try{for(const q of QS)await sv(q.id);await rpc('set_submitted',{p_token:T,p_value:true});ME.submitted=true;$('msg').textContent='제출 완료! 마감 전까지 수정할 수 있어요.';scrollTo(0,document.body.scrollHeight)}catch(e){alert('제출하지 못했어요: '+e.message)}}}
+$('sub').onclick=async()=>{try{for(const q of QS)await sv(q.id);
+const miss=QS.filter(q=>{const a=ANS[q.id]||{};return !(a.body||'').trim()||(q.item_label&&!(a.item||'').trim())||(q.image_mode=='required'&&!a.image_url)});
+if(miss.length){miss.forEach(q=>st(q.id,'비어 있는 항목이에요'));alert('비어 있는 항목이 있어요.\n'+miss.map(q=>(QS.indexOf(q)+1)+'번').join(', ')+' 질문을 모두 채우고 다시 제출해 주세요.\n(이미지 필수 질문은 표지 이미지도 올려야 해요)');$('t'+miss[0].id).scrollIntoView({behavior:'smooth',block:'center'});return}
+await rpc('set_submitted',{p_token:T,p_value:true});ME.submitted=true;$('msg').textContent='제출 완료! 마감 전까지 수정할 수 있어요.';scrollTo(0,document.body.scrollHeight)}catch(e){alert('제출하지 못했어요: '+e.message)}}}
+
+const flush=()=>{if(QS)QS.forEach(q=>{if(TM[q.id]){clearTimeout(TM[q.id]);delete TM[q.id];sv(q.id)}})};
+addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
 
 /* ---------- 진행자 ---------- */
 async function host(){
@@ -141,7 +148,7 @@ const[S,Q,P]=await Promise.all([rpc('get_state'),rpc('get_questions'),rpc('get_p
 let qi=Math.max(0,Q.findIndex(q=>q.id==S.current_question));
 const getR=p=>R.find(r=>r.question_id==Q[qi].id&&r.participant_id==p.id);
 const face=p=>`<img src="${esc(p.photo_url)}"><b>${esc(p.name)}</b>`;
-const back=r=>`<div class="ans">${r.image_url?`<img src="${esc(r.image_url)}">`:''}<p>${esc(r.body||(r.image_url?'':'(답변 없음)'))}</p></div>`;
+const back=r=>`<div class="ans">${r.item?`<h2>${esc(r.item)}</h2>`:''}${r.image_url?`<img src="${esc(r.image_url)}">`:''}<p>${esc(r.body||(r.image_url?'':'(답변 없음)'))}</p></div>`;
 const go=async d=>{qi=Math.min(Q.length-1,Math.max(0,qi+d));rpc('host_set_state',{k,p_phase:null,p_deadline:S.deadline,p_current:Q[qi].id});draw()};
 function draw(){const q=Q[qi],n=P.filter(getR).length;
 A.innerHTML=`<div class="pr"><header><div class="no">${String(qi+1).padStart(2,'0')} / ${String(Q.length).padStart(2,'0')}</div><h1>${esc(q.title)}</h1><p class="sub">${esc(q.subtitle||'')}</p></header>
