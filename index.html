@@ -50,6 +50,11 @@ td img{width:34px;height:34px;vertical-align:middle}
 .sgi{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px;border:0;border-bottom:1px solid var(--lb);background:none;font:inherit;cursor:pointer;color:var(--tx)}
 .sgi img,.sgi i{width:36px;height:52px;object-fit:cover;flex:none;background:#e5d8ba}
 .sgi b{font-size:15px;line-height:1.4}
+.pair{display:flex;gap:16px;justify-content:center;align-items:flex-start}
+.pi{flex:1;min-width:0}
+.pair .pi img{max-height:26vh;max-width:100%;display:block;margin:6px auto;border:3px solid var(--db)}
+.cvw img{max-height:110px;display:block;margin:6px 0;border:3px solid var(--db)}
+.tl .pair{gap:8px}.tl .pi img{height:84px;max-height:none;margin:4px auto}
 .pst{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .tl{position:relative;overflow:hidden;background:var(--pp);border:3px solid var(--db);min-height:104px;display:flex;flex-direction:column;justify-content:flex-end}
 .tl:nth-child(3n+1){background:#ead9b8}.tl:nth-child(3n+2){background:#dfe3cf}
@@ -76,8 +81,11 @@ const T=localStorage.bk||(localStorage.bk=crypto.randomUUID());
 const HK=()=>sessionStorage.hk;
 const $=id=>document.getElementById(id);
 const vals=b=>{try{const x=JSON.parse(b);if(Array.isArray(x))return x.map(String)}catch(e){}return b?[b]:[]};
-const isM=q=>(q.item_label||'').startsWith('multi:');
-const fl=q=>{if(!isM(q))return[{p:q.title,ph:q.item_label==='책 제목'?'책 제목을 검색해 보세요':q.item_label||'짧은 단어로 적어 주세요'}];const L=q.item_label.slice(6).split('|'),P=[q.title,...(q.subtitle||'').split('\n').filter(Boolean)];return L.map((l,k)=>({p:P[k]||l,ph:l}))};
+const isM=q=>/^multib?:/.test(q.item_label||'');const isB=q=>(q.item_label||'').startsWith('multib:');const ML=q=>q.item_label.replace(/^multib?:/,'').split('|');
+const hq=(id,k)=>document.querySelector('.tx[data-q="'+id+'"][data-k="'+k+'"]');
+const sgH=it=>it.map((b,i)=>`<button type="button" class="sgi" data-i="${i}">${b.thumb?`<img src="${esc(b.thumb)}">`:'<i></i>'}<span><b>${esc(b.title)}</b><small>${esc((b.authors||[]).join(', '))}${b.publisher?' / '+esc(b.publisher):''}</small></span></button>`).join('');
+const pairH=(q,V)=>`<div class="pair">${ML(q).map((l,k)=>V[k]?`<div class="pi"><small>${esc(l)}</small>${V[k+2]?`<img src="${esc(V[k+2])}">`:''}<b class="w">${esc(V[k])}</b>${V[k+4]?`<small>${esc(V[k+4])}</small>`:''}</div>`:'').join('')}</div>`;
+const fl=q=>{if(!isM(q))return[{p:q.title,ph:q.item_label==='책 제목'?'책 제목을 검색해 보세요':q.item_label||'짧은 단어로 적어 주세요'}];const L=ML(q),P=[q.title,...(q.subtitle||'').split('\n').filter(Boolean)];return L.map((l,k)=>({p:P[k]||l,ph:isB(q)?'책 제목을 검색해 보세요':l}))};
 
 function pix(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const n=Math.min(i.width,i.height),a=document.createElement('canvas');a.width=a.height=36;const x=a.getContext('2d');x.drawImage(i,(i.width-n)/2,(i.height-n)/2,n,n,0,0,36,36);const d=x.getImageData(0,0,36,36);for(let k=0;k<d.data.length;k++)if(k%4<3)d.data[k]=Math.round(d.data[k]/42)*42;x.putImageData(d,0,0);const b=document.createElement('canvas');b.width=b.height=288;const y=b.getContext('2d');y.imageSmoothingEnabled=false;y.drawImage(a,0,0,288,288);b.toBlob(r,'image/png')};i.src=URL.createObjectURL(f)})}
 function shrink(f,max=1000){return new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(r,'image/jpeg',.82)};i.src=URL.createObjectURL(f)})}
@@ -100,8 +108,8 @@ if(ME)$('bk').onclick=form;
 $('go').onclick=async()=>{const n=$('nm').value.trim();if(!n||(!f&&!m.photo_url))return alert('이름과 사진을 모두 등록해 주세요.');$('go').disabled=true;try{const u=f?await up(f,1):m.photo_url;await rpc('join_participant',{p_token:T,p_name:n,p_photo:u});part()}catch(e){alert(e.message.includes('closed')?'제출이 마감됐어요.':'저장하지 못했어요: '+e.message);$('go').disabled=false}}}
 
 const st=(id,m)=>{const e=$('s'+id);if(e)e.textContent=m};
-async function sv(id){const xs=[...document.querySelectorAll('.tx[data-q="'+id+'"]')];if(!xs.length)return;const a=ANS[id]=ANS[id]||{},v=xs.map(x=>x.value);a.body=v.some(x=>x.trim())?JSON.stringify(v):'';st(id,'저장 중…');try{await rpc('save_answer',{p_token:T,p_question:id,p_body:a.body,p_image:a.image_url||null,p_item:null});st(id,'저장됨')}catch(e){st(id,e.message.includes('closed')?'마감돼서 저장할 수 없어요':'저장하지 못했어요. 다시 시도해 주세요')}}
-const card=(q,i)=>{const a=ANS[q.id]||{},V=vals(a.body),F=fl(q),M=F.length>1;return `<section class="q"><span class="n">${i+1}번 질문 · ${esc(q.grp)}</span>${F.map((f,k)=>`<h2>${esc(f.p)}</h2>${!M&&q.subtitle?`<p class="sub">${esc(q.subtitle)}</p>`:''}<input class="tx" data-q="${q.id}" data-k="${k}" maxlength="50" placeholder="${esc(f.ph)}" value="${esc(V[k]||'')}">`).join('')}${q.item_label==='책 제목'?`<div class="sg" id="g${q.id}"></div><input class="tx" data-q="${q.id}" data-k="1" maxlength="50" placeholder="저자 (검색해도 돼요)" value="${esc(V[1]||'')}">`:''}
+async function sv(id){const xs=[...document.querySelectorAll('.tx[data-q="'+id+'"]')].sort((a,b)=>a.dataset.k-b.dataset.k);if(!xs.length)return;const a=ANS[id]=ANS[id]||{},v=xs.map(x=>x.value);a.body=v.some(x=>x.trim())?JSON.stringify(v):'';st(id,'저장 중…');try{await rpc('save_answer',{p_token:T,p_question:id,p_body:a.body,p_image:a.image_url||null,p_item:null});st(id,'저장됨')}catch(e){st(id,e.message.includes('closed')?'마감돼서 저장할 수 없어요':'저장하지 못했어요. 다시 시도해 주세요')}}
+const card=(q,i)=>{const a=ANS[q.id]||{},V=vals(a.body),F=fl(q),M=F.length>1;return `<section class="q"><span class="n">${i+1}번 질문 · ${esc(q.grp)}</span>${F.map((f,k)=>`<h2>${esc(f.p)}</h2>${!M&&q.subtitle?`<p class="sub">${esc(q.subtitle)}</p>`:''}<input class="tx" data-q="${q.id}" data-k="${k}" maxlength="50" placeholder="${esc(f.ph)}" value="${esc(V[k]||'')}">${isB(q)?`<div class="sg" id="g${q.id}_${k}"></div><input type="hidden" class="tx" data-q="${q.id}" data-k="${k+2}" value="${esc(V[k+2]||'')}"><input type="hidden" class="tx" data-q="${q.id}" data-k="${k+4}" value="${esc(V[k+4]||'')}"><div class="cvw" id="c${q.id}_${k}">${V[k+2]?`<img src="${esc(V[k+2])}"><small>${esc(V[k+4]||'')}</small>`:''}</div>`:''}`).join('')}${q.item_label==='책 제목'?`<div class="sg" id="g${q.id}"></div><input class="tx" data-q="${q.id}" data-k="1" maxlength="50" placeholder="저자 (검색해도 돼요)" value="${esc(V[1]||'')}">`:''}
 ${q.image_mode==='none'?'':`<div class="img">${a.image_url?`<img src="${esc(a.image_url)}"><button class="lnk" id="r${q.id}">이미지 삭제</button> &nbsp;`:''}<label class="lnk">${a.image_url?'이미지 교체':q.image_mode=='required'?'이미지 추가 (필수)':q.image_mode=='recommended'?'이미지 추가 (권장)':'이미지 추가 (선택)'}<input id="f${q.id}" type="file" accept="image/*" hidden></label><small>${q.item_label==='책 제목'?'검색해서 책을 고르면 표지가 자동으로 들어가요. 목록에 없으면 표지를 직접 올려주세요.':esc(q.guide||'')}</small></div>`}<small id="s${q.id}"></small></section>`};
 
 function form(){
@@ -117,6 +125,10 @@ ins.forEach(inp=>inp.addEventListener('input',()=>{clearTimeout(tm);const v=inp.
 tm=setTimeout(async()=>{try{const j=await(await fetch('/api/books?q='+encodeURIComponent(v))).json();if(!j.items||!j.items.length){g.innerHTML='';return}
 g.innerHTML=j.items.map((b,i)=>`<button type="button" class="sgi" data-i="${i}">${b.thumb?`<img src="${esc(b.thumb)}">`:'<i></i>'}<span><b>${esc(b.title)}</b><small>${esc((b.authors||[]).join(', '))}${b.publisher?' / '+esc(b.publisher):''}</small></span></button>`).join('');
 g.querySelectorAll('.sgi').forEach(b=>b.onclick=async()=>{const it=j.items[+b.dataset.i],au=document.querySelector('.tx[data-q="'+q.id+'"][data-k="1"]');t.value=it.title;if(au)au.value=(it.authors||[]).join(', ');(ANS[q.id]=ANS[q.id]||{}).image_url=it.thumb||null;g.innerHTML='';await sv(q.id);form()})}catch(e){g.innerHTML=''}},400)}))});
+QS.filter(isB).forEach(q=>[0,1].forEach(k=>{const t=hq(q.id,k),g=$('g'+q.id+'_'+k);if(!t||!g)return;let tm;
+t.addEventListener('input',()=>{clearTimeout(tm);hq(q.id,k+2).value='';hq(q.id,k+4).value='';$('c'+q.id+'_'+k).innerHTML='';const v=t.value.trim();if(v.length<2){g.innerHTML='';return}
+tm=setTimeout(async()=>{try{const j=await(await fetch('/api/books?q='+encodeURIComponent(v))).json();if(!j.items||!j.items.length){g.innerHTML='';return}
+g.innerHTML=sgH(j.items);g.querySelectorAll('.sgi').forEach(b=>b.onclick=async()=>{const it=j.items[+b.dataset.i];t.value=it.title;hq(q.id,k+2).value=it.thumb||'';hq(q.id,k+4).value=(it.authors||[]).join(', ');g.innerHTML='';await sv(q.id);form()})}catch(e){g.innerHTML=''}},400)})}));
 $('sub').onclick=async()=>{try{for(const q of QS)await sv(q.id);
 const miss=QS.filter(q=>{const a=ANS[q.id]||{},V=vals(a.body),n=fl(q).length;return V.length<n||V.slice(0,n).some(x=>!(x||'').trim())||(q.image_mode=='required'&&!a.image_url)});
 if(miss.length){miss.forEach(q=>st(q.id,'비어 있는 항목이에요'));alert('비어 있는 항목이 있어요.\n'+miss.map(q=>(QS.indexOf(q)+1)+'번').join(', ')+' 질문을 모두 채우고 다시 제출해 주세요.\n(이미지 필수 질문은 표지 이미지도 올려야 해요)');document.querySelector('.tx[data-q="'+miss[0].id+'"]').scrollIntoView({behavior:'smooth',block:'center'});return}
@@ -150,7 +162,7 @@ $('pre').onclick=()=>location.hash='#present';
 $('lk').onclick=()=>navigator.clipboard.writeText(location.origin+location.pathname).then(()=>alert('링크를 복사했어요.'))}
 
 /* ---------- 공통 ---------- */
-const back=(r,q)=>{const V=vals(r.body),L=q&&isM(q)?q.item_label.slice(6).split('|'):null;return `<div class="ans">${r.image_url?`<img src="${esc(r.image_url)}">`:''}${L?L.map((l,k)=>V[k]?`<p><small>${esc(l)}</small><b class="w">${esc(V[k])}</b></p>`:'').join(''):`<h2 class="w">${esc(V[0]||'')}</h2>${V[1]?`<small>${esc(V[1])}</small>`:''}`}${!V.some(x=>x)&&!r.image_url?'<p>(답변 없음)</p>':''}</div>`};
+const back=(r,q)=>{const V=vals(r.body),L=q&&isM(q)?ML(q):null;return `<div class="ans">${r.image_url?`<img src="${esc(r.image_url)}">`:''}${L?isB(q)?pairH(q,V):L.map((l,k)=>V[k]?`<p><small>${esc(l)}</small><b class="w">${esc(V[k])}</b></p>`:'').join(''):`<h2 class="w">${esc(V[0]||'')}</h2>${V[1]?`<small>${esc(V[1])}</small>`:''}`}${!V.some(x=>x)&&!r.image_url?'<p>(답변 없음)</p>':''}</div>`};
 const pp=n=>`calc(var(--p)*${n})`;
 const SC=`
 .sw{container-type:size;position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;margin:0 auto;overflow:hidden;background:#e9dcc0}
@@ -231,7 +243,7 @@ if(S.current_question==null)intro();else draw()}
 async function recap(){const[Q,an]=await Promise.all([rpc('get_questions'),rpc('get_my_answers',{p_token:T})]);const M={};an.forEach(a=>M[a.question_id]=a);
 const L={1:'올해의 책',2:'올해의 작가',3:'가장 많이 읽은 곳',4:'표지 최애',5:'분야와 장르',6:'덮어둔 책',7:'올해의 독서템',8:'올해 첫 책',9:'올해 마지막 책',10:'선물하고 싶은 책',11:'내 독서 생활은',12:'미래의 나에게'};
 const qs=[1,8,9,2,3,5,4,7,6,10,11,12].map(id=>Q.find(q=>q.id==id)).filter(Boolean);
-const tile=q=>{const a=M[q.id]||{},V=vals(a.body),m=isM(q),lb=m?q.item_label.slice(6).split('|'):[];return `<div class="tl s${q.id} ${a.image_url?'':'ni'}">${a.image_url?`<img src="${esc(a.image_url)}">`:''}<div class="tx"><small>${esc(L[q.id]||q.title)}</small>${m?V.map((v,i)=>v?`<p><em>${esc(lb[i])}</em> ${esc(v)}</p>`:'').join(''):`<b>${esc(V[0]||'-')}</b>${V[1]?`<small>${esc(V[1])}</small>`:''}`}</div></div>`};
+const tile=q=>{const a=M[q.id]||{},V=vals(a.body),m=isM(q),lb=m?ML(q):[];return `<div class="tl s${q.id} ${a.image_url?'':'ni'}">${a.image_url?`<img src="${esc(a.image_url)}">`:''}<div class="tx"><small>${esc(L[q.id]||q.title)}</small>${m?isB(q)?pairH(q,V):V.slice(0,lb.length).map((v,i)=>v?`<p><em>${esc(lb[i])}</em> ${esc(v)}</p>`:'').join(''):`<b>${esc(V[0]||'-')}</b>${V[1]?`<small>${esc(V[1])}</small>`:''}`}</div></div>`};
 A.innerHTML=`<div class="wrap"><div class="hd"><img src="${esc(ME.photo_url)}"><div><small>2027 Book Club New Year Gathering</small><h1 style="margin:0;font-size:22px">${esc(ME.name)}의 독서 결산</h1></div></div><div class="pst">${qs.map(tile).join('')}</div><p class="sub" style="text-align:center;margin-top:16px">Little notes, treasured stories.<br>화면을 캡처해서 간직하세요</p></div>`}
 </script>
 </body>
