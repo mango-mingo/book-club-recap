@@ -46,6 +46,10 @@ td img{width:34px;height:34px;vertical-align:middle}
 .who{display:flex;align-items:center;justify-content:center;gap:14px;font-size:22px}
 .who img{width:52px;height:52px;image-rendering:pixelated;border:3px solid var(--db);padding:3px;background:#fff;outline:2px dashed var(--br);outline-offset:2px}
 .qq{color:var(--ol);font-size:16px;margin:12px 0 4px}
+.sg:empty{display:none}.sg{border:2px solid var(--lb);background:#fffaf0;margin:-2px 0 6px}
+.sgi{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px;border:0;border-bottom:1px solid var(--lb);background:none;font:inherit;cursor:pointer;color:var(--tx)}
+.sgi img,.sgi i{width:36px;height:52px;object-fit:cover;flex:none;background:#e5d8ba}
+.sgi b{font-size:15px;line-height:1.4}
 .pst{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .tl{position:relative;overflow:hidden;background:var(--pp);border:3px solid var(--db);min-height:104px;display:flex;flex-direction:column;justify-content:flex-end}
 .tl:nth-child(3n+1){background:#ead9b8}.tl:nth-child(3n+2){background:#dfe3cf}
@@ -73,7 +77,7 @@ const HK=()=>sessionStorage.hk;
 const $=id=>document.getElementById(id);
 const vals=b=>{try{const x=JSON.parse(b);if(Array.isArray(x))return x.map(String)}catch(e){}return b?[b]:[]};
 const isM=q=>(q.item_label||'').startsWith('multi:');
-const fl=q=>{if(!isM(q))return[{p:q.title,ph:q.item_label||'짧은 단어로 적어 주세요'}];const L=q.item_label.slice(6).split('|'),P=[q.title,...(q.subtitle||'').split('\n').filter(Boolean)];return L.map((l,k)=>({p:P[k]||l,ph:l}))};
+const fl=q=>{if(!isM(q))return[{p:q.title,ph:q.item_label==='책 제목'?'책 제목을 검색해 보세요':q.item_label||'짧은 단어로 적어 주세요'}];const L=q.item_label.slice(6).split('|'),P=[q.title,...(q.subtitle||'').split('\n').filter(Boolean)];return L.map((l,k)=>({p:P[k]||l,ph:l}))};
 
 function pix(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const n=Math.min(i.width,i.height),a=document.createElement('canvas');a.width=a.height=36;const x=a.getContext('2d');x.drawImage(i,(i.width-n)/2,(i.height-n)/2,n,n,0,0,36,36);const d=x.getImageData(0,0,36,36);for(let k=0;k<d.data.length;k++)if(k%4<3)d.data[k]=Math.round(d.data[k]/42)*42;x.putImageData(d,0,0);const b=document.createElement('canvas');b.width=b.height=288;const y=b.getContext('2d');y.imageSmoothingEnabled=false;y.drawImage(a,0,0,288,288);b.toBlob(r,'image/png')};i.src=URL.createObjectURL(f)})}
 function shrink(f,max=1000){return new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(r,'image/jpeg',.82)};i.src=URL.createObjectURL(f)})}
@@ -97,8 +101,8 @@ $('go').onclick=async()=>{const n=$('nm').value.trim();if(!n||(!f&&!m.photo_url)
 
 const st=(id,m)=>{const e=$('s'+id);if(e)e.textContent=m};
 async function sv(id){const xs=[...document.querySelectorAll('.tx[data-q="'+id+'"]')];if(!xs.length)return;const a=ANS[id]=ANS[id]||{},v=xs.map(x=>x.value);a.body=v.some(x=>x.trim())?JSON.stringify(v):'';st(id,'저장 중…');try{await rpc('save_answer',{p_token:T,p_question:id,p_body:a.body,p_image:a.image_url||null,p_item:null});st(id,'저장됨')}catch(e){st(id,e.message.includes('closed')?'마감돼서 저장할 수 없어요':'저장하지 못했어요. 다시 시도해 주세요')}}
-const card=(q,i)=>{const a=ANS[q.id]||{},V=vals(a.body),F=fl(q),M=F.length>1;return `<section class="q"><span class="n">${i+1}번 질문 · ${esc(q.grp)}</span>${F.map((f,k)=>`<h2>${esc(f.p)}</h2>${!M&&q.subtitle?`<p class="sub">${esc(q.subtitle)}</p>`:''}<input class="tx" data-q="${q.id}" data-k="${k}" maxlength="50" placeholder="${esc(f.ph)}" value="${esc(V[k]||'')}">`).join('')}
-<div class="img">${a.image_url?`<img src="${esc(a.image_url)}"><button class="lnk" id="r${q.id}">이미지 삭제</button> &nbsp;`:''}<label class="lnk">${a.image_url?'이미지 교체':q.image_mode=='required'?'이미지 추가 (필수)':q.image_mode=='recommended'?'이미지 추가 (권장)':'이미지 추가 (선택)'}<input id="f${q.id}" type="file" accept="image/*" hidden></label><small>${esc(q.guide||'')}</small></div><small id="s${q.id}"></small></section>`};
+const card=(q,i)=>{const a=ANS[q.id]||{},V=vals(a.body),F=fl(q),M=F.length>1;return `<section class="q"><span class="n">${i+1}번 질문 · ${esc(q.grp)}</span>${F.map((f,k)=>`<h2>${esc(f.p)}</h2>${!M&&q.subtitle?`<p class="sub">${esc(q.subtitle)}</p>`:''}<input class="tx" data-q="${q.id}" data-k="${k}" maxlength="50" placeholder="${esc(f.ph)}" value="${esc(V[k]||'')}">`).join('')}${q.item_label==='책 제목'?`<div class="sg" id="g${q.id}"></div><input class="tx" data-q="${q.id}" data-k="1" maxlength="50" placeholder="저자" value="${esc(V[1]||'')}">`:''}
+<div class="img">${a.image_url?`<img src="${esc(a.image_url)}"><button class="lnk" id="r${q.id}">이미지 삭제</button> &nbsp;`:''}<label class="lnk">${a.image_url?'이미지 교체':q.image_mode=='required'?'이미지 추가 (필수)':q.image_mode=='recommended'?'이미지 추가 (권장)':'이미지 추가 (선택)'}<input id="f${q.id}" type="file" accept="image/*" hidden></label><small>${q.item_label==='책 제목'?'검색해서 책을 고르면 표지가 자동으로 들어가요. 목록에 없으면 표지를 직접 올려주세요.':esc(q.guide||'')}</small></div><small id="s${q.id}"></small></section>`};
 
 function form(){
 A.innerHTML=`<div class="wrap"><div class="me"><img src="${esc(ME.photo_url)}"><b>${esc(ME.name)}</b><a id="ed">프로필 수정</a></div>
@@ -108,6 +112,11 @@ $('ed').onclick=join;
 QS.forEach(q=>{const d=()=>{clearTimeout(TM[q.id]);TM[q.id]=setTimeout(()=>{delete TM[q.id];sv(q.id)},700)};document.querySelectorAll('.tx[data-q="'+q.id+'"]').forEach(e=>{e.oninput=d;e.onblur=()=>sv(q.id)});
 $('f'+q.id).onchange=async e=>{const f=e.target.files[0];if(!f)return;st(q.id,'업로드 중…');try{const u=await up(f);(ANS[q.id]=ANS[q.id]||{}).image_url=u;await sv(q.id);form()}catch(x){st(q.id,'업로드하지 못했어요. 다시 시도해 주세요')}};
 const r=$('r'+q.id);if(r)r.onclick=async()=>{ANS[q.id].image_url=null;await sv(q.id);form()}});
+QS.filter(q=>q.item_label==='책 제목').forEach(q=>{const t=document.querySelector('.tx[data-q="'+q.id+'"][data-k="0"]'),g=$('g'+q.id);let tm;
+t.addEventListener('input',()=>{clearTimeout(tm);const v=t.value.trim();if(v.length<2){g.innerHTML='';return}
+tm=setTimeout(async()=>{try{const j=await(await fetch('/api/books?q='+encodeURIComponent(v))).json();if(!j.items||!j.items.length){g.innerHTML='';return}
+g.innerHTML=j.items.map((b,i)=>`<button type="button" class="sgi" data-i="${i}">${b.thumb?`<img src="${esc(b.thumb)}">`:'<i></i>'}<span><b>${esc(b.title)}</b><small>${esc((b.authors||[]).join(', '))}${b.publisher?' / '+esc(b.publisher):''}</small></span></button>`).join('');
+g.querySelectorAll('.sgi').forEach(b=>b.onclick=async()=>{const it=j.items[+b.dataset.i],au=document.querySelector('.tx[data-q="'+q.id+'"][data-k="1"]');t.value=it.title;if(au)au.value=(it.authors||[]).join(', ');(ANS[q.id]=ANS[q.id]||{}).image_url=it.thumb||null;g.innerHTML='';await sv(q.id);form()})}catch(e){g.innerHTML=''}},400)})});
 $('sub').onclick=async()=>{try{for(const q of QS)await sv(q.id);
 const miss=QS.filter(q=>{const a=ANS[q.id]||{},V=vals(a.body),n=fl(q).length;return V.length<n||V.slice(0,n).some(x=>!(x||'').trim())||(q.image_mode=='required'&&!a.image_url)});
 if(miss.length){miss.forEach(q=>st(q.id,'비어 있는 항목이에요'));alert('비어 있는 항목이 있어요.\n'+miss.map(q=>(QS.indexOf(q)+1)+'번').join(', ')+' 질문을 모두 채우고 다시 제출해 주세요.\n(이미지 필수 질문은 표지 이미지도 올려야 해요)');document.querySelector('.tx[data-q="'+miss[0].id+'"]').scrollIntoView({behavior:'smooth',block:'center'});return}
@@ -141,7 +150,7 @@ $('pre').onclick=()=>location.hash='#present';
 $('lk').onclick=()=>navigator.clipboard.writeText(location.origin+location.pathname).then(()=>alert('링크를 복사했어요.'))}
 
 /* ---------- 공통 ---------- */
-const back=(r,q)=>{const V=vals(r.body),L=q&&isM(q)?q.item_label.slice(6).split('|'):null;return `<div class="ans">${r.image_url?`<img src="${esc(r.image_url)}">`:''}${L?L.map((l,k)=>V[k]?`<p><small>${esc(l)}</small><b class="w">${esc(V[k])}</b></p>`:'').join(''):`<h2 class="w">${esc(V[0]||'')}</h2>`}${!V.some(x=>x)&&!r.image_url?'<p>(답변 없음)</p>':''}</div>`};
+const back=(r,q)=>{const V=vals(r.body),L=q&&isM(q)?q.item_label.slice(6).split('|'):null;return `<div class="ans">${r.image_url?`<img src="${esc(r.image_url)}">`:''}${L?L.map((l,k)=>V[k]?`<p><small>${esc(l)}</small><b class="w">${esc(V[k])}</b></p>`:'').join(''):`<h2 class="w">${esc(V[0]||'')}</h2>${V[1]?`<small>${esc(V[1])}</small>`:''}`}${!V.some(x=>x)&&!r.image_url?'<p>(답변 없음)</p>':''}</div>`};
 const pp=n=>`calc(var(--p)*${n})`;
 const SC=`
 .sw{container-type:size;position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;margin:0 auto;overflow:hidden;background:#e9dcc0}
@@ -222,112 +231,8 @@ if(S.current_question==null)intro();else draw()}
 async function recap(){const[Q,an]=await Promise.all([rpc('get_questions'),rpc('get_my_answers',{p_token:T})]);const M={};an.forEach(a=>M[a.question_id]=a);
 const L={1:'올해의 책',2:'올해의 작가',3:'가장 많이 읽은 곳',4:'표지 최애',5:'분야와 장르',6:'덮어둔 책',7:'올해의 독서템',8:'올해 첫 책',9:'올해 마지막 책',10:'선물하고 싶은 책',11:'내 독서 생활은',12:'미래의 나에게'};
 const qs=[1,8,9,2,3,5,4,7,6,10,11,12].map(id=>Q.find(q=>q.id==id)).filter(Boolean);
-const tile=q=>{const a=M[q.id]||{},V=vals(a.body),m=isM(q),lb=m?q.item_label.slice(6).split('|'):[];return `<div class="tl s${q.id} ${a.image_url?'':'ni'}">${a.image_url?`<img src="${esc(a.image_url)}">`:''}<div class="tx"><small>${esc(L[q.id]||q.title)}</small>${m?V.map((v,i)=>v?`<p><em>${esc(lb[i])}</em> ${esc(v)}</p>`:'').join(''):`<b>${esc(V[0]||'-')}</b>`}</div></div>`};
+const tile=q=>{const a=M[q.id]||{},V=vals(a.body),m=isM(q),lb=m?q.item_label.slice(6).split('|'):[];return `<div class="tl s${q.id} ${a.image_url?'':'ni'}">${a.image_url?`<img src="${esc(a.image_url)}">`:''}<div class="tx"><small>${esc(L[q.id]||q.title)}</small>${m?V.map((v,i)=>v?`<p><em>${esc(lb[i])}</em> ${esc(v)}</p>`:'').join(''):`<b>${esc(V[0]||'-')}</b>${V[1]?`<small>${esc(V[1])}</small>`:''}`}</div></div>`};
 A.innerHTML=`<div class="wrap"><div class="hd"><img src="${esc(ME.photo_url)}"><div><small>2027 Book Club New Year Gathering</small><h1 style="margin:0;font-size:22px">${esc(ME.name)}의 독서 결산</h1></div></div><div class="pst">${qs.map(tile).join('')}</div><p class="sub" style="text-align:center;margin-top:16px">Little notes, treasured stories.<br>화면을 캡처해서 간직하세요</p></div>`}
-</script>
-<script>
-const SB=supabase.createClient('https://neykyskzauwmyglxfvji.supabase.co','sb_publishable_SYhDc8Ucc8jiVuhMuJ1lSw_Yb7UaG6y');
-const rpc=async(n,a={})=>{const{data,error}=await SB.rpc(n,a);if(error)throw error;return data};
-const A=document.getElementById('app');
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const T=localStorage.bk||(localStorage.bk=crypto.randomUUID());
-const HK=()=>sessionStorage.hk;
-const $=id=>document.getElementById(id);
-const vals=b=>{try{const x=JSON.parse(b);if(Array.isArray(x))return x.map(String)}catch(e){}return b?[b]:[]};
-const isM=q=>(q.item_label||'').startsWith('multi:');
-const fl=q=>{if(!isM(q))return[{p:q.title,ph:q.item_label||'짧은 단어로 적어 주세요'}];const L=q.item_label.slice(6).split('|'),P=[q.title,...(q.subtitle||'').split('\n').filter(Boolean)];return L.map((l,k)=>({p:P[k]||l,ph:l}))};
-
-function pix(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const n=Math.min(i.width,i.height),a=document.createElement('canvas');a.width=a.height=36;const x=a.getContext('2d');x.drawImage(i,(i.width-n)/2,(i.height-n)/2,n,n,0,0,36,36);const d=x.getImageData(0,0,36,36);for(let k=0;k<d.data.length;k++)if(k%4<3)d.data[k]=Math.round(d.data[k]/42)*42;x.putImageData(d,0,0);const b=document.createElement('canvas');b.width=b.height=288;const y=b.getContext('2d');y.imageSmoothingEnabled=false;y.drawImage(a,0,0,288,288);b.toBlob(r,'image/png')};i.src=URL.createObjectURL(f)})}
-function shrink(f,max=1000){return new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(r,'image/jpeg',.82)};i.src=URL.createObjectURL(f)})}
-async function up(f,px){const b=px?await pix(f):await shrink(f),p=crypto.randomUUID()+(px?'.png':'.jpg'),{error}=await SB.storage.from('photos').upload(p,b,{contentType:px?'image/png':'image/jpeg'});if(error)throw error;return SB.storage.from('photos').getPublicUrl(p).data.publicUrl}
-
-async function route(){try{const h=location.hash;if(h==='#host')return await host();if(h==='#present')return await present();return await part()}catch(e){A.innerHTML=`<div class="wrap"><p>문제가 생겼어요. 새로고침해 주세요.<br><small>${esc(e.message)}</small></p></div>`}}
-addEventListener('hashchange',route);route();
-
-/* ---------- 참여자 ---------- */
-let ME,QS,ANS={};const TM={};
-async function part(){ME=await rpc('get_me',{p_token:T});if(!ME)return join();if((await rpc('get_state')).phase==='ended')return recap();QS=await rpc('get_questions');const a=await rpc('get_my_answers',{p_token:T});ANS={};a.forEach(x=>ANS[x.question_id]=x);form()}
-
-function join(){const m=ME||{};
-A.innerHTML=`<div class="wrap"><p class="sub">2026 독서 결산</p><h1>올해의 독서 생활,<br>함께 돌아봐요</h1><p class="sub">먼저 프로필을 만들어요. 올린 사진은 도트 캐릭터로 바뀌어 카드에 쓰여요.</p>
-<label class="ph"><img id="pv" src="${esc(m.photo_url||'')}" ${m.photo_url?'':'hidden'}><span ${m.photo_url?'hidden':''}>사진 선택</span><input id="pf" type="file" accept="image/*" hidden></label>
-<input id="nm" placeholder="이름 또는 닉네임" maxlength="12" value="${esc(m.name||'')}">
-<button class="btn" id="go">${ME?'프로필 저장':'시작하기'}</button>${ME?'<button class="btn o" id="bk">돌아가기</button>':''}</div>`;
-let f;$('pf').onchange=async()=>{f=$('pf').files[0];if(f){$('pv').src=URL.createObjectURL(await pix(f));$('pv').hidden=false;$('pv').nextElementSibling.hidden=true}};
-if(ME)$('bk').onclick=form;
-$('go').onclick=async()=>{const n=$('nm').value.trim();if(!n||(!f&&!m.photo_url))return alert('이름과 사진을 모두 등록해 주세요.');$('go').disabled=true;try{const u=f?await up(f,1):m.photo_url;await rpc('join_participant',{p_token:T,p_name:n,p_photo:u});part()}catch(e){alert(e.message.includes('closed')?'제출이 마감됐어요.':'저장하지 못했어요: '+e.message);$('go').disabled=false}}}
-
-const st=(id,m)=>{const e=$('s'+id);if(e)e.textContent=m};
-async function sv(id){const xs=[...document.querySelectorAll('.tx[data-q="'+id+'"]')];if(!xs.length)return;const a=ANS[id]=ANS[id]||{},v=xs.map(x=>x.value);a.body=v.some(x=>x.trim())?JSON.stringify(v):'';st(id,'저장 중…');try{await rpc('save_answer',{p_token:T,p_question:id,p_body:a.body,p_image:a.image_url||null,p_item:null});st(id,'저장됨')}catch(e){st(id,e.message.includes('closed')?'마감돼서 저장할 수 없어요':'저장하지 못했어요. 다시 시도해 주세요')}}
-const card=(q,i)=>{const a=ANS[q.id]||{},V=vals(a.body),F=fl(q),M=F.length>1;return `<section class="q"><span class="n">${i+1}번 질문 · ${esc(q.grp)}</span>${F.map((f,k)=>`<h2>${esc(f.p)}</h2>${!M&&q.subtitle?`<p class="sub">${esc(q.subtitle)}</p>`:''}<input class="tx" data-q="${q.id}" data-k="${k}" maxlength="50" placeholder="${esc(f.ph)}" value="${esc(V[k]||'')}">`).join('')}
-<div class="img">${a.image_url?`<img src="${esc(a.image_url)}"><button class="lnk" id="r${q.id}">이미지 삭제</button> &nbsp;`:''}<label class="lnk">${a.image_url?'이미지 교체':q.image_mode=='required'?'이미지 추가 (필수)':q.image_mode=='recommended'?'이미지 추가 (권장)':'이미지 추가 (선택)'}<input id="f${q.id}" type="file" accept="image/*" hidden></label><small>${esc(q.guide||'')}</small></div><small id="s${q.id}"></small></section>`};
-
-function form(){
-A.innerHTML=`<div class="wrap"><div class="me"><img src="${esc(ME.photo_url)}"><b>${esc(ME.name)}</b><a id="ed">프로필 수정</a></div>
-<p class="sub">답변은 자동으로 저장돼요. 모임 전에는 다른 사람은 물론 진행자도 볼 수 없어요. 이유나 이야기는 모임에서 직접 나눌 거예요. 여기에는 짧은 단어만 적어 주세요.</p>
-${QS.map(card).join('')}<button class="btn" id="sub">${ME.submitted?'수정 내용으로 다시 제출':'제출하기'}</button><p class="sub" id="msg">${ME.submitted?'제출했어요. 마감 전까지 수정할 수 있어요.':''}</p></div>`;
-$('ed').onclick=join;
-QS.forEach(q=>{const d=()=>{clearTimeout(TM[q.id]);TM[q.id]=setTimeout(()=>{delete TM[q.id];sv(q.id)},700)};document.querySelectorAll('.tx[data-q="'+q.id+'"]').forEach(e=>{e.oninput=d;e.onblur=()=>sv(q.id)});
-$('f'+q.id).onchange=async e=>{const f=e.target.files[0];if(!f)return;st(q.id,'업로드 중…');try{const u=await up(f);(ANS[q.id]=ANS[q.id]||{}).image_url=u;await sv(q.id);form()}catch(x){st(q.id,'업로드하지 못했어요. 다시 시도해 주세요')}};
-const r=$('r'+q.id);if(r)r.onclick=async()=>{ANS[q.id].image_url=null;await sv(q.id);form()}});
-$('sub').onclick=async()=>{try{for(const q of QS)await sv(q.id);
-const miss=QS.filter(q=>{const a=ANS[q.id]||{},V=vals(a.body),n=fl(q).length;return V.length<n||V.slice(0,n).some(x=>!(x||'').trim())||(q.image_mode=='required'&&!a.image_url)});
-if(miss.length){miss.forEach(q=>st(q.id,'비어 있는 항목이에요'));alert('비어 있는 항목이 있어요.\n'+miss.map(q=>(QS.indexOf(q)+1)+'번').join(', ')+' 질문을 모두 채우고 다시 제출해 주세요.\n(이미지 필수 질문은 표지 이미지도 올려야 해요)');document.querySelector('.tx[data-q="'+miss[0].id+'"]').scrollIntoView({behavior:'smooth',block:'center'});return}
-await rpc('set_submitted',{p_token:T,p_value:true});ME.submitted=true;$('msg').textContent='제출 완료! 마감 전까지 수정할 수 있어요.';scrollTo(0,document.body.scrollHeight)}catch(e){alert('제출하지 못했어요: '+e.message)}}}
-
-const flush=()=>{if(QS)QS.forEach(q=>{if(TM[q.id]){clearTimeout(TM[q.id]);delete TM[q.id];sv(q.id)}})};
-addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
-
-/* ---------- 진행자 ---------- */
-async function host(){
-const k=HK(),good=k&&await rpc('host_check',{k}).catch(()=>false);
-if(!good){A.innerHTML=`<div class="wrap"><h1>진행자 입장</h1><input id="pw" type="password" placeholder="진행자 비밀번호"><button class="btn" id="ok">입장하기</button></div>`;
-$('ok').onclick=async()=>{if(await rpc('host_check',{k:$('pw').value})){sessionStorage.hk=$('pw').value;host()}else alert('비밀번호가 달라요.')};return}
-const[S,Q,P]=await Promise.all([rpc('get_state'),rpc('get_questions'),rpc('get_participants')]);
-const dl=S.deadline?new Date(new Date(S.deadline)-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
-A.innerHTML=`<div class="wrap"><h1>진행자 화면</h1>
-<p class="sub">제출 현황만 보여요. 공개 전 답변 내용은 진행자도 볼 수 없어요.</p>
-<table><tr><th></th><th>이름</th><th>답변</th><th>제출</th></tr>${P.map((p,i)=>`<tr><td><img src="${esc(p.photo_url)}"></td><td>${esc(p.name)}</td><td>${p.answered}/${Q.length}</td><td>${p.submitted?'완료':'-'}</td></tr>`).join('')||'<tr><td colspan=4>아직 참여자가 없어요. 초대 링크를 보내 주세요.</td></tr>'}</table>
-<p class="sub">참여자 ${P.length}명 · 제출 ${P.filter(p=>p.submitted).length}명</p>
-<h2>질문 순서</h2><table>${Q.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(q.title)}</td><td><button class="lnk" data-q="${i},-1">▲</button> <button class="lnk" data-q="${i},1">▼</button></td></tr>`).join('')}</table>
-<h2 style="margin-top:28px">제출 마감</h2><input type="datetime-local" id="dl" value="${dl}"><button class="btn s" id="sd">마감 저장</button> <button class="btn s o" id="cd">마감 해제</button>
-<button class="btn" id="pre">발표 시작</button><button class="btn o" id="lk">초대 링크 복사</button></div>`;
-A.onclick=async e=>{const b=e.target.closest('[data-p],[data-q]');if(!b)return;const[i,d]=(b.dataset.p||b.dataset.q).split(',').map(Number),j=i+d;
-if(b.dataset.p){if(j<0||j>=P.length)return;[P[i],P[j]]=[P[j],P[i]];await rpc('host_set_participant_order',{k,p_ids:P.map(p=>p.id)})}
-else{if(j<0||j>=Q.length)return;const a=Q[i],c=Q[j];for(const[x,s]of[[a,c.sort_order],[c,a.sort_order]])await rpc('host_upsert_question',{k,p_id:x.id,p_grp:x.grp,p_title:x.title,p_subtitle:x.subtitle,p_mode:x.image_mode,p_guide:x.guide,p_sort:s,p_active:true})}
-host()};
-const setDl=async v=>{await rpc('host_set_state',{k,p_phase:null,p_deadline:v,p_current:S.current_question});alert(v?'마감을 저장했어요.':'마감을 해제했어요.')};
-$('sd').onclick=()=>$('dl').value?setDl(new Date($('dl').value).toISOString()):alert('날짜와 시간을 선택해 주세요.');
-$('cd').onclick=()=>setDl(null);
-$('pre').onclick=()=>location.hash='#present';
-$('lk').onclick=()=>navigator.clipboard.writeText(location.origin+location.pathname).then(()=>alert('링크를 복사했어요.'))}
-
-/* ---------- 발표 ---------- */
-async function present(){
-const k=HK();if(!k||!await rpc('host_check',{k}).catch(()=>false)){location.hash='#host';return}
-const[S,Q,P]=await Promise.all([rpc('get_state'),rpc('get_questions'),rpc('get_participants')]);let R=await rpc('get_reveals');
-let qi=Math.max(0,Q.findIndex(q=>q.id==S.current_question));
-const getR=p=>R.find(r=>r.question_id==Q[qi].id&&r.participant_id==p.id);
-const face=p=>`<img src="${esc(p.photo_url)}"><b>${esc(p.name)}</b>`;
-const back=(r,q)=>{const V=vals(r.body),L=q&&isM(q)?q.item_label.slice(6).split('|'):null;return `<div class="ans">${r.image_url?`<img src="${esc(r.image_url)}">`:''}${L?L.map((l,k)=>V[k]?`<p><small>${esc(l)}</small><b class="w">${esc(V[k])}</b></p>`:'').join(''):`<h2 class="w">${esc(V[0]||'')}</h2>`}${!V.some(x=>x)&&!r.image_url?'<p>(답변 없음)</p>':''}</div>`};
-const go=async d=>{qi=Math.min(Q.length-1,Math.max(0,qi+d));rpc('host_set_state',{k,p_phase:null,p_deadline:S.deadline,p_current:Q[qi].id});draw()};
-function draw(){const q=Q[qi],n=P.filter(getR).length;
-A.innerHTML=`<div class="pr"><header><div class="no">${String(qi+1).padStart(2,'0')} / ${String(Q.length).padStart(2,'0')}</div><h1>${esc(q.title)}</h1><p class="sub">${esc(q.subtitle||'')}</p></header>
-<div class="grid">${P.map((p,i)=>{const r=getR(p);return `<div class="c ${r?'rev':''}" data-i="${i}"><div class="in"><div class="fr">${face(p)}</div><div class="bk"><b>${esc(p.name)}</b>${r?back(r,q):''}</div></div></div>`}).join('')}</div>
-<div class="bar"><div><button class="btn s o" id="pv">← 이전 질문</button> <button class="btn s" id="nx">다음 질문 →</button></div><span>${n===P.length&&P.length?'모두 공개했어요':`공개 ${n} / ${P.length}`}</span><div><button class="btn s o" id="fs">전체 화면</button> <button class="btn s o" id="en">전체 답변 보기</button> <button class="btn s o" id="ex">나가기</button></div></div></div>`;
-document.querySelectorAll('.c').forEach(c=>c.onclick=()=>open(+c.dataset.i));
-$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);$('ex').onclick=()=>location.hash='#host';
-$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
-$('en').onclick=async()=>{if(!confirm('모든 답변이 공개돼요. 모임을 마무리할 때만 눌러 주세요.'))return;await rpc('host_set_state',{k,p_phase:'ended',p_deadline:S.deadline,p_current:Q[qi].id});const all=await rpc('get_all_answers');
-A.innerHTML=`<div class="wrap" style="max-width:760px"><h1>2026 독서 결산, 전체 답변</h1><button class="btn s o" id="bk2">← 발표 화면으로</button>${Q.map((q,i)=>`<section class="q"><span class="n">${i+1}번 질문</span><h2>${esc(q.title)}</h2>${P.map(p=>{const a=all.find(x=>x.question_id==q.id&&x.participant_id==p.id);return a&&(a.body||a.image_url)?`<div class="me" style="align-items:flex-start;margin:14px 0"><img src="${esc(p.photo_url)}"><div class="ans" style="text-align:left"><b>${esc(p.name)}</b>${back(a,q)}</div></div>`:''}).join('')}</section>`).join('')}</div>`;$('bk2').onclick=draw}}
-function open(i){const p=P[i],o=document.createElement('div');o.className='ov';
-o.innerHTML=`<div class="big"><div class="in"><div class="fr">${face(p)}</div><div class="bk"><b>${esc(p.name)}</b><div id="bb"></div></div></div></div><button class="btn s o" id="bkb">← 돌아가기</button>`;
-document.body.append(o);const inn=o.querySelector('.in'),flip=()=>{o.querySelector('#bb').innerHTML=back(getR(p)||{},Q[qi]);inn.classList.add('flip')};
-$('bkb').onclick=()=>{o.remove();draw()};
-if(getR(p))setTimeout(flip,500);
-else setTimeout(async()=>{try{await rpc('host_reveal',{k,p_question:Q[qi].id,p_participant:p.id,p_on:true});R=await rpc('get_reveals');flip()}catch(e){alert('공개하지 못했어요: '+e.message)}},800)}
-addEventListener('keydown',e=>{if(location.hash!=='#present'||document.querySelector('.ov'))return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
-draw()}
 </script>
 </body>
 </html>
