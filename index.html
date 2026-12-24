@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2027 Book Club New Year Gathering</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <style>
 :root{--bg:#F2EBDD;--pp:#FAF3E4;--lb:#D9B98C;--br:#A8784F;--db:#60432F;--ol:#66745A;--dg:#354A38;--bu:#713D38;--tx:#35332D}
 *{box-sizing:border-box}
@@ -71,6 +71,8 @@ h3{font-size:15px;margin:16px 0 0;color:var(--ol)}
 .s1,.s2,.s5,.s8,.s12{grid-column:span 2}
 .hd{display:flex;align-items:center;gap:12px}
 .hd img{width:56px;height:56px;image-rendering:pixelated;border:3px solid var(--db);padding:2px;background:#fff}
+.fm,.fm :not(.btn){font-family:Pretendard,'Apple SD Gothic Neo',sans-serif}
+.fm{font-size:16px}.fm h1{font-size:26px}.fm h2{font-size:17px}.fm small{font-size:13px}
 </style>
 </head>
 <body>
@@ -103,9 +105,9 @@ let ME,QS,ANS={};const TM={};
 async function part(){ME=await rpc('get_me',{p_token:T});if(!ME)return join();if((await rpc('get_state')).phase==='ended')return recap();QS=await rpc('get_questions');const a=await rpc('get_my_answers',{p_token:T});ANS={};a.forEach(x=>ANS[x.question_id]=x);form()}
 
 function join(){const m=ME||{};
-A.innerHTML=`<div class="wrap"><p class="sub">2026 독서 결산</p><h1>올해의 독서 생활,<br>함께 돌아봐요</h1><p class="sub">먼저 프로필을 만들어요. 올린 사진은 도트 캐릭터로 바뀌어 카드에 쓰여요.</p>
+A.innerHTML=`<div class="wrap fm"><p class="sub">2026 독서 결산</p><h1>올해의 독서 생활,<br>함께 돌아봐요</h1><p class="sub">먼저 프로필을 만들어요. 올린 사진은 도트 캐릭터로 바뀌어 카드에 쓰여요.</p>
 <label class="ph"><img id="pv" src="${esc(m.photo_url||'')}" ${m.photo_url?'':'hidden'}><span ${m.photo_url?'hidden':''}>사진 선택</span><input id="pf" type="file" accept="image/*" hidden></label>
-<input id="nm" placeholder="이름 또는 닉네임" maxlength="12" value="${esc(m.name||'')}">
+<input id="nm" placeholder="이름" maxlength="12" value="${esc(m.name||'')}">
 <button class="btn" id="go">${ME?'프로필 저장':'시작하기'}</button>${ME?'<button class="btn o" id="bk">돌아가기</button>':''}</div>`;
 let f;$('pf').onchange=async()=>{f=$('pf').files[0];if(f){$('pv').src=URL.createObjectURL(await pix(f));$('pv').hidden=false;$('pv').nextElementSibling.hidden=true}};
 if(ME)$('bk').onclick=form;
@@ -117,8 +119,8 @@ const card=(q,i)=>{const a=ANS[q.id]||{},V=vals(a.body),F=fl(q),M=F.length>1;ret
 ${q.image_mode==='none'?'':`<div class="img">${a.image_url?`<img src="${esc(a.image_url)}"><button class="lnk" id="r${q.id}">이미지 삭제</button> &nbsp;`:''}<label class="lnk">${a.image_url?'이미지 교체':q.image_mode=='required'?'이미지 추가 (필수)':q.image_mode=='recommended'?'이미지 추가 (권장)':'이미지 추가 (선택)'}<input id="f${q.id}" type="file" accept="image/*" hidden></label><small>${q.item_label==='책 제목'?'검색해서 책을 고르면 표지가 자동으로 들어가요. 목록에 없으면 표지를 직접 올려주세요.':esc(q.guide||'')}</small></div>`}<small id="s${q.id}"></small></section>`};
 
 function form(){
-A.innerHTML=`<div class="wrap"><div class="me"><img src="${esc(ME.photo_url)}"><b>${esc(ME.name)}</b><a id="ed">프로필 수정</a></div>
-<p class="sub">2026년의 독서 생활을 돌아봐요. 답변은 자동으로 저장돼요. 모임 전에는 다른 사람은 물론 진행자도 볼 수 없어요. 이유나 이야기는 모임에서 직접 나눌 거예요. 여기에는 짧은 단어만 적어 주세요.</p>
+A.innerHTML=`<div class="wrap fm"><div class="me"><img src="${esc(ME.photo_url)}"><b>${esc(ME.name)}</b><a id="ed">프로필 수정</a></div>
+<p class="sub">2026년의 독서 생활을 돌아봐요. 답변은 자동으로 저장돼요. 모임 전에는 다른 사람은 물론 진행자도 볼 수 없어요. 이유나 이야기는 모임에서 직접 나눌 거예요.</p>
 ${QS.map(card).join('')}<button class="btn" id="sub">${ME.submitted?'수정 내용으로 다시 제출':'제출하기'}</button><p class="sub" id="msg">${ME.submitted?'제출했어요. 마감 전까지 수정할 수 있어요.':''}</p></div>`;
 $('ed').onclick=join;
 QS.forEach(q=>{const d=()=>{clearTimeout(TM[q.id]);TM[q.id]=setTimeout(()=>{delete TM[q.id];sv(q.id)},700)};document.querySelectorAll('.tx[data-q="'+q.id+'"]').forEach(e=>{e.oninput=d;e.onblur=()=>sv(q.id)});
