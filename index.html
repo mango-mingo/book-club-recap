@@ -25,10 +25,10 @@ small{color:#7a6a58;font-size:12px;display:block}
 input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--lb);border-radius:0;background:#fffaf0;color:var(--tx);margin:6px 0;outline:0}
 input:focus,textarea:focus{border-color:var(--ol)}
 .ph{display:grid;place-items:center;width:130px;height:130px;margin:20px 0;border:3px dashed var(--br);overflow:hidden;cursor:pointer;color:#7a6a58}
-.ph img,.me img,td img{image-rendering:pixelated;object-fit:cover}
+.ph img,.me>img,td img{image-rendering:pixelated;object-fit:cover}
 .ph img{width:100%;height:100%}
 .me{display:flex;align-items:center;gap:12px}
-.me img{width:44px;height:44px;border:3px solid var(--db)}
+.me>img{flex:none;width:44px;height:44px;border:3px solid var(--db)}
 .me a,.lnk{color:var(--ol);font-size:14px;cursor:pointer;background:none;border:0;padding:0;text-decoration:underline}
 .q{padding:24px 0;border-top:3px dotted var(--lb)}
 .q .n{color:var(--ol);font-size:14px}
@@ -56,18 +56,19 @@ td img{width:34px;height:34px;vertical-align:middle}
 .pi{flex:1;min-width:0}
 .pair .pi img{max-height:26vh;max-width:100%;display:block;margin:6px auto;border:3px solid var(--db)}
 .cvw img{max-height:110px;display:block;margin:6px 0;border:3px solid var(--db)}
-.tl .pair{gap:8px}.tl .pi img{position:static;width:auto;height:84px;max-height:none;margin:4px auto}
+.tl .pair{gap:8px}.tl .pi img{height:84px;max-height:none;margin:4px auto}
 h3{font-size:15px;margin:16px 0 0;color:var(--ol)}
 .pst{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .tl{position:relative;overflow:hidden;background:var(--pp);border:3px solid var(--db);min-height:104px;display:flex;flex-direction:column;justify-content:flex-end}
 .tl:nth-child(3n+1){background:#ead9b8}.tl:nth-child(3n+2){background:#dfe3cf}
-.tl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tl .tx{position:relative;padding:6px 8px;background:#faf3e4ee;border-top:3px solid var(--db)}
-.tl.ni{justify-content:center}.tl.ni .tx{background:none;border:0;text-align:center}
+.tl>img{display:block;width:100%;height:136px;padding:10px 10px 8px;object-fit:contain}
+.s1>img{height:220px}.s3>img,.s7>img{padding:0;object-fit:cover}
+.tl .tx{flex:1;padding:6px 8px;background:var(--pp);border-top:3px solid var(--db)}
+.tl.ni{justify-content:center}.tl.ni .tx{flex:none;background:none;border:0;text-align:center}
 .tl b{display:block;font-size:17px;line-height:1.35;color:var(--bu)}
 .tl small{font-size:11px}.tl p{margin:2px 0;font-size:13px;line-height:1.4}
 .tl em{font-style:normal;color:var(--ol);font-size:11px}
-.s1{grid-column:span 2;min-height:250px}.s2,.s8,.s12{grid-column:span 2}
+.s1,.s2,.s5,.s8,.s12{grid-column:span 2}
 .hd{display:flex;align-items:center;gap:12px}
 .hd img{width:56px;height:56px;image-rendering:pixelated;border:3px solid var(--db);padding:2px;background:#fff}
 </style>
@@ -184,9 +185,9 @@ const SC=`
 .t2{left:284p;top:164p;width:14p;height:16p;animation-delay:-.8s}
 .t3{left:267p;top:228p;width:11p;height:13p;opacity:.5;animation-delay:-1.6s}
 @keyframes twk{0%,100%{opacity:1}55%{opacity:.15}75%{opacity:.8}}
-.hud{position:absolute;left:96p;right:96p;top:10p;text-align:center;background:#2a1d17ea;border:2p solid #000;box-shadow:inset 0 0 0 2p #40241b,inset 0 0 0 4p #b39764;padding:8p 12p 7p}
+.hud{z-index:6;pointer-events:none;position:absolute;left:96p;right:96p;top:10p;text-align:center;background:#2a1d17ea;border:2p solid #000;box-shadow:inset 0 0 0 2p #40241b,inset 0 0 0 4p #b39764;padding:8p 12p 7p}
 .hud .qn{font:12p Galmuri11,sans-serif;color:#d9b98c}
-.hud h1{font:15p/1.3 Galmuri14,sans-serif;margin:2p 0 0;color:#fde2bd}
+.hud h1{font:700 15p/1.3 Galmuri11,sans-serif;margin:2p 0 0;color:#fde2bd}
 .hud p{font:10p/1.4 Galmuri9,sans-serif;margin:2p 0 0;color:#d9b98c;white-space:pre-wrap}
 .scene{position:absolute;inset:0;isolation:isolate}
 .bt{position:absolute;left:272p;top:141p;width:96p;height:144p;cursor:pointer}
@@ -202,7 +203,7 @@ const SC=`
 .fp{position:absolute;left:341p;top:117p;width:48p;height:48p;z-index:4;animation:fpa .7s steps(8) .15s both}
 .fp.go{animation:fpb .4s steps(5) both}
 @keyframes fpa{from{translate:-45p 33p;opacity:0}25%{opacity:1}to{translate:0 0}}
-@keyframes fpb{from{translate:0 0}to{translate:-45p 39p}}
+@keyframes fpb{from{translate:0 0}to{translate:-45p 61p}}
 .sn{position:absolute;width:48p;height:48p;cursor:pointer}
 .sn img{position:absolute;inset:0;width:48p;height:48p}
 .sn:hover{translate:0 -2p}
@@ -214,6 +215,7 @@ const SC=`
 @keyframes il{from{transform:translateX(-160p);opacity:0}}
 @keyframes ir{from{transform:translateX(160p);opacity:0}}
 .ft{position:absolute;left:20p;right:20p;bottom:10p;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.ft #nx{margin-left:auto}
 .ft .btn.s{font:12p Galmuri11,sans-serif;padding:3p 10p;border-width:2p;box-shadow:inset -1p -1p #4c5a42}
 .ft .btn.s.o{box-shadow:inset -1p -1p #e5d8ba}
 .ft .btn:disabled{opacity:1;background:#4a3a31;color:#a08b74;border-color:#6b5545;box-shadow:none}
@@ -221,7 +223,7 @@ const SC=`
 .dim.out{animation:dfo .3s both}
 @keyframes dfi{from{opacity:0}}
 @keyframes dfo{to{opacity:0}}
-.op{position:absolute;left:176p;top:84p;width:288p;height:192p;box-sizing:border-box;background:#fde2bd;border:2p solid #000;box-shadow:inset 0 0 0 2p #40241b,inset 0 0 0 4p #b39764;padding:12p 14p 8p;display:flex;flex-direction:column;overflow:hidden;color:#40241b;animation:opn .5s steps(8) both}
+.op{position:absolute;left:176p;top:106p;width:288p;height:192p;box-sizing:border-box;background:#fde2bd;border:2p solid #000;box-shadow:inset 0 0 0 2p #40241b,inset 0 0 0 4p #b39764;padding:12p 14p 8p;display:flex;flex-direction:column;overflow:hidden;color:#40241b;animation:opn .5s steps(8) both}
 .op.opq{animation:opn .25s steps(4) both}
 .op>*{animation:cfi .5s steps(1) both}
 .op.opq>*{animation-duration:.25s}
@@ -229,23 +231,29 @@ const SC=`
 @keyframes opn{from{scale:.167 .25}}
 @keyframes cls{to{scale:.167 .25;opacity:0}}
 @keyframes cfi{from{opacity:0}}
-.op .who{display:flex;align-items:center;gap:8p;font:700 12p Galmuri11,monospace;justify-content:flex-start}
+.op .who{padding-bottom:7p;border-bottom:1p dashed #b39764;margin-bottom:5p;display:flex;align-items:center;gap:8p;font:700 12p Galmuri11,monospace;justify-content:flex-start}
 .op .who img{width:24p;height:24p;padding:1p;background:#fff;border:1p solid #40241b;outline:1p dashed #b39764;outline-offset:1p}
-.op .who i{margin-left:auto;font:12p Galmuri11,sans-serif;color:#a8784f}
-.op .qq{font:10p/1.4 Galmuri9,sans-serif;color:#66745a;margin:5p 0 4p;padding-bottom:4p;border-bottom:1p dashed #b39764;word-break:keep-all}
 .op .bd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .op .ans{font:10p Galmuri9,sans-serif;line-height:1.4;height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .op .ans>*{flex:none}.op .ans>img{flex:0 1 auto;min-height:20p}.op .ans>.pair{width:100%}
-.op .ans img{max-height:62p;max-width:100%;border:2p solid #60432f;margin:2p auto;display:block}
+.st .ans img,.st .fb img{image-rendering:auto;object-fit:contain}
+.op .ans img{height:84p;max-height:84p;max-width:100%;border:2p solid #60432f;margin:2p auto;display:block}
 .op .ans p{margin:1p 0;font-size:10p}
-.op .ans small{font:8p/1.4 Galmuri7,sans-serif;display:block;color:#7a6a58}
-.op .ans .w{font:700 12p Galmuri11,sans-serif;margin:2p 0;line-height:1.3;word-break:keep-all}
+.op .ans small{font:10p/1.4 Galmuri9,sans-serif;display:block;color:#7a6a58}
+.op .ans .w{text-wrap:balance;font:700 calc(var(--p)*var(--z,12)) Galmuri11,sans-serif;margin:2p 0;line-height:1.3;word-break:keep-all}
 .op .ans h2{margin:0}
 .op .pair{gap:12p;align-items:flex-start}
 .op .pair .pi{flex:1;max-width:130p}
-.op .pair .pi img{max-height:46p;border-width:2p;margin:2p auto}
-.op .pair .w{font:10p/1.3 Galmuri9,sans-serif}
-.op .hint{text-align:center;font:8p Galmuri7,sans-serif;color:#a8784f;margin-top:3p}
+.op .pair .pi img{height:calc(var(--p)*var(--i,66));max-height:calc(var(--p)*var(--i,66));border-width:2p;margin:2p auto}
+.fdim{position:absolute;inset:0;background:#0000004d}
+.fg{position:absolute;left:12p;right:12p;top:54p;height:268p;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:8p}
+.fc{width:calc(var(--p)*var(--w));height:126p;box-sizing:border-box;padding:9p 7p 6p;background:#fde2bd;border:2p solid #000;box-shadow:inset 0 0 0 2p #40241b,inset 0 0 0 4p #b39764;display:flex;flex-direction:column;align-items:center;gap:5p;animation:fci .4s steps(6) both}
+.fb{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.fb img{height:100%;max-width:100%;box-sizing:border-box;border:2p solid #60432f}
+.fb span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;font:700 12p/1.35 Galmuri11,sans-serif;color:#713d38;text-align:center;text-wrap:balance}
+.fc b.lg{font:10p/1.5 Galmuri9,sans-serif}.fc b.xl{font:8p/1.9 Galmuri7,sans-serif}
+.fc b{max-width:100%;font:700 12p/1.25 Galmuri11,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes fci{from{translate:0 -40p;opacity:0}}
 .intro{position:absolute;inset:0;text-align:center}
 .intro h1{font:700 32p/1.2 Galmuri11,monospace;margin:30p 0 6p;color:#fde2bd;text-shadow:2p 2p 0 #000}
 .intro h1 small{display:block;font:700 17p/1.2 Galmuri11,monospace;color:#d9b98c;margin-bottom:5p;letter-spacing:1p}
@@ -269,9 +277,9 @@ function intro(){A.innerHTML=`<div class="sw"><div class="st">${bg()}<div class=
 function draw(dir){const q=Q[qi],rem=P.filter(p=>!getR(p));
 A.innerHTML=`<div class="sw"><div class="st">${bg()}<div class="hud"><div class="qn">Q${qi+1}</div><h1>${esc(q.title)}</h1>${q.subtitle?`<p>${esc(q.subtitle)}</p>`:''}</div>
 <div class="scene ${dir?'in'+dir:''}">${bottle(rem.length)}${tw()}${P.map((p,i)=>{if(!getR(p))return'';const s=SL[i%SL.length];return `<div class="sn ${p.id===lastNew?'drop':''}" data-i="${i}" title="${esc(p.name)}" style="left:${pp(s[0])};top:${pp(s[1])};z-index:${s[1]}"><img src="${PA[0]}" style="${s[2]?'transform:scaleX(-1)':''}"></div>`}).join('')}</div>
-<div class="ft"><button class="btn s o" id="pv">← 이전 병</button><button class="btn s" id="nx" ${rem.length?'disabled':''}>${qi==Q.length-1?'마무리':'다음 병 →'}</button></div></div></div>`;
+<div class="ft">${qi?'<button class="btn s o" id="pv">← 이전 병</button>':''}<button class="btn s" id="nx" ${rem.length?'disabled':''}>${qi==Q.length-1?'마무리':'다음 병 →'}</button></div></div></div>`;
 lastNew=null;$('bt').onclick=pick;document.querySelectorAll('.sn').forEach(e=>e.onclick=()=>show(P[+e.dataset.i],0));
-$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);}
+if(qi)$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);}
 function go(d){if(busy)return;if(qi+d<0)return;if(d>0&&P.some(p=>!getR(p)))return;if(qi+d>=Q.length)return finish();busy=1;document.querySelector('.scene').classList.add(d>0?'outl':'outr');setTimeout(()=>{qi+=d;setCur(Q[qi].id);busy=0;draw(d>0?'r':'l')},450)}
 function pick(){if(busy)return;const rem=P.filter(p=>!getR(p));if(!rem.length)return;busy=1;const p=rem[Math.random()*rem.length|0],bt=$('bt'),st=document.querySelector('.st');bt.classList.add('shake');
 setTimeout(async()=>{bt.classList.remove('shake');bt.classList.add('pop');$('bi').src=BI.open[bst(rem.length)];try{await rpc('host_reveal',{k,p_question:Q[qi].id,p_participant:p.id,p_on:true});R=await rpc('get_reveals')}catch(e){alert('공개하지 못했어요: '+e.message);busy=0;bt.classList.remove('pop');$('bi').src=BI.closed[bst(rem.length)];return}
@@ -279,16 +287,21 @@ const f=document.createElement('img');f.className='fp';f.src=PA[0];st.append(f);
 setTimeout(()=>{f.src=PA[1];f.classList.add('go')},750);
 setTimeout(()=>{f.remove();lastNew=p.id;show(p,1)},1150)},550)}
 function show(p,fresh){busy=1;const q=Q[qi],st=document.querySelector('.st'),o=document.createElement('div');o.className='dim';
-o.innerHTML=`<div class="op ${fresh?'':'opq'}"><div class="who"><img src="${esc(p.photo_url)}"><span>${esc(p.name)}</span><i>Q${qi+1}</i></div><p class="qq">${esc(q.title)}</p><div class="bd">${back(getR(p)||{},q)}</div><small class="hint">화면을 누르면 쪽지를 보관해요</small></div>`;
-st.append(o);let c=0;o.onclick=()=>{if(c)return;c=1;o.classList.add('out');setTimeout(()=>{o.remove();busy=0;draw()},300)}}
-async function finish(){if(!confirm('모임을 마무리할까요? 참여자 폰에서 개인 결산이 열리고 모든 답변이 공개돼요.'))return;await rpc('host_set_state',{k,p_phase:'ended',p_deadline:S.deadline,p_current:Q[qi].id});const all=await rpc('get_all_answers');
-A.innerHTML=`<div class="wrap" style="max-width:760px"><h1>모든 쪽지를 모았어요</h1><p class="sub">참여자 폰에서 '나의 독서 결산'이 열렸어요.</p><button class="btn s o" id="bk2">← 돌아가기</button>${Q.map((q,i)=>`<section class="q"><span class="n">${i+1}번 질문</span><h2>${esc(q.title)}</h2>${P.map(p=>{const a=all.find(x=>x.question_id==q.id&&x.participant_id==p.id);return a&&(a.body||a.image_url)?`<div class="me" style="align-items:flex-start;margin:14px 0"><img src="${esc(p.photo_url)}"><div style="flex:1"><b>${esc(p.name)}</b>${back(a,q)}</div></div>`:''}).join('')}</section>`).join('')}</div>`;$('bk2').onclick=draw}
-if(S.current_question==null)intro();else draw()}
+o.innerHTML=`<div class="op ${fresh?'':'opq'}"><div class="who"><img src="${esc(p.photo_url)}"><span>${esc(p.name)}</span></div><div class="bd">${back(getR(p)||{},q)}</div></div>`;
+st.append(o);const an=o.querySelector('.ans'),im=an.querySelector('img');for(const[z,i]of im?[[12,66],[12,56],[12,46],[10,46],[10,36],[10,26]]:[[24],[18],[15],[12]]){an.style.setProperty('--z',z);if(i)an.style.setProperty('--i',i);if(an.scrollHeight<=an.clientHeight+2)break}let c=0;o.onclick=()=>{if(c)return;c=1;o.classList.add('out');setTimeout(()=>{o.remove();busy=0;draw()},300)}}
+async function finish(){if(!confirm('모임을 마무리할까요? 참여자 폰에서 개인 결산이 열리고 모든 답변이 공개돼요.'))return;await rpc('host_set_state',{k,p_phase:'ended',p_deadline:S.deadline,p_current:Q[qi].id});S.phase='ended';finale()}
+async function finale(){const all=await rpc('get_all_answers'),q=Q.find(x=>x.id==1)||Q[0],n=Math.max(4,Math.ceil(P.length/2));
+A.innerHTML=`<div class="sw"><div class="st"><img class="lay" src="${BG}"><div class="fdim"></div><div class="hud"><h1>우리가 고른 2026년의 책</h1></div>
+<div class="fg" style="--w:${Math.min(124,Math.floor((616-8*(n-1))/n))}">${P.map((p,i)=>{const a=all.find(x=>x.question_id==q.id&&x.participant_id==p.id)||{},t=vals(a.body)[0]||'';return `<div class="fc" style="animation-delay:${.25+i*.18}s"><div class="fb">${a.image_url?`<img src="${esc(a.image_url)}" alt="${esc(t)}">`:`<span>${esc(t||'(답변 없음)')}</span>`}</div><b class="${p.name.length>10?'xl':p.name.length>8?'lg':''}">${esc(p.name)}</b></div>`}).join('')}</div>
+<div class="ft"><button class="btn s o" id="fbk">← 돌아가기</button><button class="btn s o" id="fal">모든 답변 보기</button></div></div></div>`;
+$('fbk').onclick=()=>draw();$('fal').onclick=()=>list(all)}
+function list(all){A.innerHTML=`<div class="wrap" style="max-width:760px"><h1>모든 쪽지를 모았어요</h1><p class="sub">참여자 폰에서 '나의 독서 결산'이 열렸어요.</p><button class="btn s o" id="bk2" style="margin-bottom:20px">← 돌아가기</button>${Q.map((q,i)=>`<section class="q"><span class="n">${i+1}번 질문</span><h2>${esc(q.title)}</h2>${P.map(p=>{const a=all.find(x=>x.question_id==q.id&&x.participant_id==p.id);return a&&(a.body||a.image_url)?`<div class="me" style="align-items:flex-start;margin:14px 0"><img src="${esc(p.photo_url)}"><div style="flex:1"><b>${esc(p.name)}</b>${back(a,q)}</div></div>`:''}).join('')}</section>`).join('')}</div>`;$('bk2').onclick=finale;scrollTo(0,0)}
+if(S.phase==='ended')finale();else if(S.current_question==null)intro();else draw()}
 
 /* ---------- 개인 결산 포스터 ---------- */
 async function recap(){const[Q,an]=await Promise.all([rpc('get_questions'),rpc('get_my_answers',{p_token:T})]);const M={};an.forEach(a=>M[a.question_id]=a);
 const L={1:'2026년의 책',2:'2026년의 작가',3:'가장 많이 읽은 곳',4:'표지 최애',5:'분야와 장르',6:'덮어둔 책',7:'2026년의 독서템',8:'첫 책과 마지막 책',12:'2027 연말의 나에게'};
-const qs=[1,8,2,3,5,4,7,6,12].map(id=>Q.find(q=>q.id==id)).filter(Boolean);
+const qs=[1,8,2,4,6,3,7,5,12].map(id=>Q.find(q=>q.id==id)).filter(Boolean);
 const tile=q=>{const a=M[q.id]||{},V=vals(a.body),m=isM(q),lb=m?ML(q):[];return `<div class="tl s${q.id} ${a.image_url?'':'ni'}">${a.image_url?`<img src="${esc(a.image_url)}">`:''}<div class="tx"><small>${esc(L[q.id]||q.title)}</small>${m?isB(q)?pairH(q,V):V.slice(0,lb.length).map((v,i)=>v?`<p><em>${esc(lb[i])}</em> ${esc(v)}</p>`:'').join(''):`<b>${esc(V[0]||'-')}</b>${V[1]?`<small>${esc(V[1])}</small>`:''}`}</div></div>`};
 A.innerHTML=`<div class="wrap"><div class="hd"><img src="${esc(ME.photo_url)}"><div><small>2027 Book Club New Year Gathering</small><h1 style="margin:0;font-size:22px">${esc(ME.name)}의 독서 결산</h1></div></div><div class="pst">${qs.map(tile).join('')}</div><p class="sub" style="text-align:center;margin-top:16px">Little notes, treasured stories.<br>화면을 캡처해서 간직하세요</p></div>`}
 </script>
